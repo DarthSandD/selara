@@ -569,15 +569,7 @@ class _CookScreenState extends State<CookScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: (i + 1) / steps.length,
-                  minHeight: 6,
-                  backgroundColor: SelaraColors.kabut,
-                  color: SelaraColors.daunMuda,
-                ),
-              ),
+              SmoothProgress(value: (i + 1) / steps.length),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(vertical: 20),
@@ -598,7 +590,19 @@ class _CookScreenState extends State<CookScreen> {
                               letterSpacing: -0.4)),
                       const SizedBox(height: 14),
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 240),
+                        duration: const Duration(milliseconds: 300),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, anim) => FadeTransition(
+                          opacity: anim,
+                          child: SlideTransition(
+                            position: Tween(
+                                    begin: const Offset(0.03, 0),
+                                    end: Offset.zero)
+                                .animate(anim),
+                            child: child,
+                          ),
+                        ),
                         child: Text(
                           step.body.t(st.lang),
                           key: ValueKey(i),

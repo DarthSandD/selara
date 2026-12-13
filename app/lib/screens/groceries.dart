@@ -83,14 +83,9 @@ class GroceriesScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: items.isEmpty ? 0 : checked / items.length,
-                      minHeight: 8,
-                      backgroundColor: SelaraColors.kabut,
-                      color: SelaraColors.daunMuda,
-                    ),
+                  SmoothProgress(
+                    value: items.isEmpty ? 0 : checked / items.length,
+                    minHeight: 8,
                   ),
                   const SizedBox(height: 8),
                   Text('$checked/${items.length} ${str.t('checked_progress')}',
@@ -227,7 +222,8 @@ class _ItemRow extends StatelessWidget {
         child: Row(
           children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
               width: 28,
               height: 28,
               decoration: BoxDecoration(
@@ -239,15 +235,35 @@ class _ItemRow extends StatelessWidget {
                       : Theme.of(context).colorScheme.outlineVariant,
                   width: 2,
                 ),
+                boxShadow: done
+                    ? [
+                        BoxShadow(
+                          color:
+                              SelaraColors.daunMuda.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                          spreadRadius: -2,
+                        ),
+                      ]
+                    : const [],
               ),
-              child: done
-                  ? const Icon(Icons.check, size: 18, color: Colors.white)
-                  : null,
+              child: AnimatedScale(
+                scale: done ? 1 : 0.4,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: AnimatedOpacity(
+                  opacity: done ? 1 : 0,
+                  duration: const Duration(milliseconds: 160),
+                  child:
+                      const Icon(Icons.check, size: 18, color: Colors.white),
+                ),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                '${item.ingredient.name(state.lang)} · ${qtyLabel(item.qty, item.ingredient.unit)}${item.have ? ' · ${state.str.t('already_have')}' : ''}',
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
                 style: TextStyle(
                   fontSize: 15.5,
                   fontWeight: FontWeight.w600,
@@ -259,6 +275,8 @@ class _ItemRow extends StatelessWidget {
                           .withValues(alpha: 0.45)
                       : null,
                 ),
+                child: Text(
+                    '${item.ingredient.name(state.lang)} · ${qtyLabel(item.qty, item.ingredient.unit)}${item.have ? ' · ${state.str.t('already_have')}' : ''}'),
               ),
             ),
             if (item.have)

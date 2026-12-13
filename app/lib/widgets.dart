@@ -3,6 +3,106 @@ import 'package:flutter/material.dart';
 import 'models.dart';
 import 'theme.dart';
 
+/// A photo that sits on the background instead of looking pasted:
+/// soft green-tinted shadow under the crop, a faint inner vignette so
+/// the hard photo edge melts into the surface, and a hairline rim.
+/// Shadow/gradient only, no backdrop blur, so mid phones keep 60fps.
+class PhotoFrame extends StatelessWidget {
+  final Widget child;
+  final double radius;
+
+  /// Shadow depth: thumb (default), hero, or collage lift 0..1.
+  final List<BoxShadow> Function(Brightness) shadows;
+
+  /// Inner edge vignette strength, 0..1. Splash photos get more.
+  final double vignette;
+
+  const PhotoFrame({
+    super.key,
+    required this.child,
+    required this.radius,
+    this.shadows = SelaraShadows.photoThumb,
+    this.vignette = 0.55,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final dark = brightness == Brightness.dark;
+    final borderRadius = BorderRadius.circular(radius);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: shadows(brightness),
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            child,
+            // Edge melt: transparent center, soft shade at the crop edge,
+            // deeper along the bottom where the shadow gathers.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.center,
+                      radius: 1.05,
+                      colors: [
+                        Colors.transparent,
+                        SelaraColors.tintaDaun
+                            .withValues(alpha: 0.16 * vignette),
+                      ],
+                      stops: const [0.72, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: dark ? 0.05 : 0.10),
+                        Colors.transparent,
+                        SelaraColors.tintaDaun
+                            .withValues(alpha: 0.14 * vignette),
+                      ],
+                      stops: const [0.0, 0.22, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Hairline rim: light catching the top edge of the crop.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: borderRadius,
+                    border: Border.all(
+                      color: dark
+                          ? Colors.white.withValues(alpha: 0.09)
+                          : Colors.white.withValues(alpha: 0.35),
+                      width: 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Dish photo thumb (assets/food/DISH_ID.jpg, credits in
 /// IMAGE_CREDITS.md). Falls back to the banana-leaf category tile if the
 /// photo is missing or fails to decode.
@@ -17,8 +117,8 @@ class DishTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     // NeatEat-style: photo leads the card. size is width, 4:3 crop.
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+    return PhotoFrame(
+      radius: 18,
       child: SizedBox(
         width: size,
         height: size * 0.75,
@@ -29,8 +129,17 @@ class DishTile extends StatelessWidget {
           filterQuality: FilterQuality.medium,
           errorBuilder: (context, error, stack) =>
               _PatternTile(dish: dish, size: size),
-          frameBuilder: (context, child, frame, wasSync) =>
-              frame == null ? _PatternTile(dish: dish, size: size) : child,
+          frameBuilder: (context, child, frame, wasSync) {
+            if (frame == null) return _PatternTile(dish: dish, size: size);
+            if (wasSync) return child;
+            // Gentle fade-in instead of a pop when decode lands.
+            return AnimatedOpacity(
+              opacity: 1,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOut,
+              child: child,
+            );
+          },
         ),
       ),
     );
@@ -44,8 +153,10 @@ class DishHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+    return PhotoFrame(
+      radius: 24,
+      shadows: SelaraShadows.photoHero,
+      vignette: 0.8,
       child: AspectRatio(
         aspectRatio: 16 / 10,
         child: Image.asset(
@@ -167,6 +278,40 @@ class _LeafVeinPainter extends CustomPainter {
   bool shouldRepaint(_LeafVeinPainter old) => old.bg != bg;
 }
 
+/// Progress bar that glides to its new value instead of jumping.
+class SmoothProgress extends StatelessWidget {
+  final double value;
+  final double minHeight;
+  final Color color;
+  const SmoothProgress({
+    super.key,
+    required this.value,
+    this.minHeight = 6,
+    this.color = SelaraColors.daunMuda,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.of(context).disableAnimations;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: value.clamp(0, 1)),
+      duration: Duration(milliseconds: reduce ? 0 : 350),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: LinearProgressIndicator(
+          value: v,
+          minHeight: minHeight,
+          backgroundColor: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF2C3830)
+              : SelaraColors.kabut,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
 /// Animated selectable chip. 48dp tall, clear selected state.
 class SelaraChip extends StatelessWidget {
   final String label;
@@ -189,8 +334,8 @@ class SelaraChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(

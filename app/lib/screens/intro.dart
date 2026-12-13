@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../logo.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets.dart';
 
 /// First-run intro: splash + 3 how-it-works steps, before the quiz.
 /// Returning users never see it (AppState.introSeen / onboarded);
@@ -169,7 +170,9 @@ class _LangToggle extends StatelessWidget {
         child: InkWell(
           onTap: () => state.update(() => state.lang = lang),
           borderRadius: BorderRadius.circular(999),
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 40, minWidth: 52),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -351,41 +354,56 @@ class _SplashPage extends StatelessWidget {
   }
 }
 
-/// Three real dish photos in an arch: center tall, sides lower.
-/// The seven-grain arc sits over the top, tying identity to food.
+/// Three dish photos in an arch: center rendang floats highest in
+/// front, sides tuck behind it with a slight tilt, so the trio reads
+/// as placed with depth instead of pasted flat. Soft green-tinted
+/// shadows and an inner edge vignette melt each crop into the
+/// background. The seven-grain arc sits over the top.
 class _PhotoCollage extends StatelessWidget {
   const _PhotoCollage();
 
   @override
   Widget build(BuildContext context) {
-    Widget photo(String asset, double w, double h, double radius) =>
-        ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
+    Widget photo(String asset, double w, double h, double radius,
+            double lift) =>
+        PhotoFrame(
+          radius: radius,
+          shadows: (b) => SelaraShadows.collage(b, lift),
+          vignette: 1.0,
           child: Image.asset(asset,
               width: w, height: h, fit: BoxFit.cover, cacheWidth: 480),
         );
     return SizedBox(
-      height: 196,
+      height: 204,
       child: Stack(
         alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
         children: [
           Positioned(
             top: 0,
             child: Opacity(opacity: 0.9, child: GrainArc(filled: 7, size: 210)),
           ),
+          // Sides first (behind), tilted a touch, tucked under center.
           Positioned(
-            left: 6,
-            bottom: 0,
-            child: photo('assets/food/gado-gado.jpg', 94, 126, 47),
+            left: 14,
+            bottom: 8,
+            child: Transform.rotate(
+              angle: -0.035,
+              child: photo('assets/food/gado-gado.jpg', 98, 130, 49, 0),
+            ),
           ),
           Positioned(
-            right: 6,
-            bottom: 0,
-            child: photo('assets/food/soto-ayam.jpg', 94, 126, 47),
+            right: 14,
+            bottom: 8,
+            child: Transform.rotate(
+              angle: 0.035,
+              child: photo('assets/food/soto-ayam.jpg', 98, 130, 49, 0),
+            ),
           ),
+          // Center last (front), strongest lift and shadow.
           Positioned(
             bottom: 0,
-            child: photo('assets/food/rendang.jpg', 136, 164, 68),
+            child: photo('assets/food/rendang.jpg', 140, 168, 70, 1),
           ),
         ],
       ),
@@ -426,8 +444,10 @@ class _StepPage extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(28),
+              PhotoFrame(
+                radius: 28,
+                shadows: SelaraShadows.photoHero,
+                vignette: 0.9,
                 child: Image.asset(photo,
                     width: double.infinity,
                     height: 316,

@@ -19,3 +19,4 @@ releases/
 *.keystore
 *.jks
 app/assets/food-gen-raw/
+app/test/failures/

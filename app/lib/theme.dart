@@ -14,6 +14,114 @@ class SelaraColors {
   static const pandanDark = Color(0xFF2FA36B);
 }
 
+/// Soft photo depth. Green-tinted in light mode so photos sit on Beras
+/// instead of looking pasted; deep black with a faint rim in Malam Dapur.
+/// Two layers: a tight contact shadow plus a wide ambient falloff.
+class SelaraShadows {
+  /// List thumbs (week, recipes, payoff, swap). Restrained on purpose:
+  /// rows must not turn into heavy cards.
+  static List<BoxShadow> photoThumb(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+                spreadRadius: -4,
+              ),
+            ]
+          : [
+              BoxShadow(
+                color: SelaraColors.tintaDaun.withValues(alpha: 0.20),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+                spreadRadius: -4,
+              ),
+              BoxShadow(
+                color: SelaraColors.pandan.withValues(alpha: 0.07),
+                blurRadius: 26,
+                offset: const Offset(0, 12),
+                spreadRadius: -10,
+              ),
+            ];
+
+  /// Hero photos: dish detail, intro steps. One step deeper than thumbs.
+  static List<BoxShadow> photoHero(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.55),
+                blurRadius: 30,
+                offset: const Offset(0, 14),
+                spreadRadius: -8,
+              ),
+            ]
+          : [
+              BoxShadow(
+                color: SelaraColors.tintaDaun.withValues(alpha: 0.20),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+                spreadRadius: -8,
+              ),
+              BoxShadow(
+                color: SelaraColors.pandan.withValues(alpha: 0.10),
+                blurRadius: 44,
+                offset: const Offset(0, 22),
+                spreadRadius: -14,
+              ),
+            ];
+
+  /// Splash collage. [lift] 0 = side photos, 1 = center rendang, which
+  /// floats highest and casts onto the sides behind it.
+  static List<BoxShadow> collage(Brightness brightness, double lift) {
+    final dark = brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: dark
+            ? Colors.black.withValues(alpha: 0.40 + 0.12 * lift)
+            : SelaraColors.tintaDaun.withValues(alpha: 0.15 + 0.08 * lift),
+        blurRadius: 26 + 18 * lift,
+        offset: Offset(0, 8 + 6 * lift),
+        spreadRadius: -10 - 6 * lift,
+      ),
+      if (!dark)
+        BoxShadow(
+          color: SelaraColors.pandan.withValues(alpha: 0.05 + 0.03 * lift),
+          blurRadius: 48 + 24 * lift,
+          offset: Offset(0, 16 + 10 * lift),
+          spreadRadius: -22,
+        ),
+    ];
+  }
+}
+
+/// Selara page motion: fade with a short rise, easeOutCubic, 300ms.
+/// Calmer than the stock Material slide, same on every platform.
+class _SelaraPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _SelaraPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    final curved =
+        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.025), end: Offset.zero)
+            .animate(curved),
+        child: child,
+      ),
+    );
+  }
+}
+
 ThemeData selaraTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme(
@@ -37,6 +145,23 @@ ThemeData selaraTheme(Brightness brightness) {
     fontFamily: 'PlusJakartaSans',
   );
   return base.copyWith(
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: _SelaraPageTransitionsBuilder(),
+      TargetPlatform.iOS: _SelaraPageTransitionsBuilder(),
+      TargetPlatform.linux: _SelaraPageTransitionsBuilder(),
+      TargetPlatform.macOS: _SelaraPageTransitionsBuilder(),
+      TargetPlatform.windows: _SelaraPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: _SelaraPageTransitionsBuilder(),
+    }),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: dark ? SelaraColors.malamSurface : Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      dragHandleColor: dark ? const Color(0xFF3A4A3F) : SelaraColors.kabut,
+    ),
+    splashFactory: InkSparkle.splashFactory,
     textTheme: base.textTheme.copyWith(
       displaySmall: base.textTheme.displaySmall?.copyWith(
           fontWeight: FontWeight.w800, letterSpacing: -1, height: 1.05),

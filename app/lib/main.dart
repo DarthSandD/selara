@@ -89,8 +89,31 @@ class _HomeShellState extends State<HomeShell> {
       RecipesScreen(state: widget.state),
       ProfileScreen(state: widget.state),
     ];
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Scaffold(
-      body: IndexedStack(index: tab, children: pages),
+      // Tabs cross-fade instead of hard-cutting; every page stays
+      // mounted so scroll position and state survive the switch.
+      body: Stack(
+        children: [
+          for (var i = 0; i < pages.length; i++)
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: i != tab,
+                child: AnimatedOpacity(
+                  opacity: i == tab ? 1 : 0,
+                  duration: Duration(milliseconds: reduceMotion ? 0 : 240),
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedSlide(
+                    offset: i == tab ? Offset.zero : const Offset(0, 0.012),
+                    duration: Duration(milliseconds: reduceMotion ? 0 : 240),
+                    curve: Curves.easeOutCubic,
+                    child: pages[i],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),

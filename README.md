@@ -19,7 +19,7 @@ flutter build apk --debug
 
 APK via CI: `.github/workflows/build-apk.yml` is prepared (analyze, test,
 debug APK artifact, Flutter 3.47.7 / Java 17 pinned to match local). It runs
-once this folder is pushed to a GitHub repo; nothing is pushed yet. Local
+on the public GitHub repo DarthSandD/selara; first green APK build 13 Dec 2026 (run 49068849181). Local
 APK builds in the Muse VM fail because the Gradle daemon dies on client
 connect in this environment, verified 13 Dec 2026, so CI is the APK route.
 
@@ -105,7 +105,7 @@ screenshots/selara-intro-*-v4.png.
 
 ## Repo, CI, and APK (13 Dec 2026)
 
-Private repo: https://github.com/DarthSandD/selara
+Public repo: https://github.com/DarthSandD/selara (made public 13 Dec 2026 at Darren's approval for free Actions minutes)
 CI (.github/workflows/build-apk.yml) runs flutter analyze, flutter test,
 and flutter build apk --debug on push to main and on manual dispatch,
 uploading the APK as the selara-debug-apk artifact.
@@ -119,12 +119,13 @@ restore it from that backup before building, or phones will refuse
 install-over and users must uninstall first. This is a debug key only;
 release signing is a separate step before any store submission.
 
-Status 13 Dec 2026: repo created private and main pushed, signing secret
-set before first push. First CI run (49065174060) did not start: "The job
-was not started because recent account payments have failed or your
-spending limit needs to be increased." This matches the known private-repo
-Actions minutes exhaustion (2,000/2,000, reset 1 Jan 2027). No APK yet.
-Options are Darren's call: make the repo public for free Actions minutes
-(Saku precedent), fix payment method / raise spending limit, or wait for
-the 1 Jan reset. The workflow and pinned signing are ready; whichever path
-is chosen, re-running the workflow produces the APK with no code change.
+Status 13 Dec 2026: CI green, APK built. Run 49068849181 passed analyze,
+54/54 tests, and assembleDebug, uploading the selara-debug-apk artifact.
+Downloaded and verified: releases/Selara-0.2.0-debug.apk, 155 MB debug
+fat APK, package com.darrenlabs.selara, versionName 0.2.0 (0.2.0+2),
+sha256 087379977061a54a2c1dc16795d581d93b6b8935097dccbe433344085f9c2365.
+Two CI fixes landed on the way: golden tests tolerate 1% pixel diff for
+cross-machine font rendering (app/test/flutter_test_config.dart), and
+Gradle heap raised to 4g after JetifyTransform ran out of Java heap.
+Earlier private-repo runs were blocked by Actions billing/minutes
+(2,000/2,000, reset 1 Jan 2027); making the repo public resolved it.

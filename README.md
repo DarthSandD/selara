@@ -118,3 +118,13 @@ backup lives in .signing/ (gitignored). If the secret is ever lost,
 restore it from that backup before building, or phones will refuse
 install-over and users must uninstall first. This is a debug key only;
 release signing is a separate step before any store submission.
+
+Status 13 Dec 2026: repo created private and main pushed, signing secret
+set before first push. First CI run (49065174060) did not start: "The job
+was not started because recent account payments have failed or your
+spending limit needs to be increased." This matches the known private-repo
+Actions minutes exhaustion (2,000/2,000, reset 1 Jan 2027). No APK yet.
+Options are Darren's call: make the repo public for free Actions minutes
+(Saku precedent), fix payment method / raise spending limit, or wait for
+the 1 Jan reset. The workflow and pinned signing are ready; whichever path
+is chosen, re-running the workflow produces the APK with no code change.

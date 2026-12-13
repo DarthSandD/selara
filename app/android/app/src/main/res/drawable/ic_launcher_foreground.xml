@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selara steam-S mark: steam curl over bowl arc, turmeric grain. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="9"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M68,30 C62,20 42,20 41,32 C40,42 54,45 61,50 C69,55 67,66 56,69"/>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="9"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M24,78 L84,78 M30,78 C38,92 70,92 78,78"/>
+    <path android:fillColor="#E8A33D"
+        android:pathData="M80,22 m-4,0 a4,7 30 1,0 8,0 a4,7 30 1,0 -8,0"/>
+</vector>

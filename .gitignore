@@ -1,0 +1,20 @@
+# Flutter / Dart
+app/.dart_tool/
+app/.flutter-plugins-dependencies
+app/.packages
+app/build/
+app/android/local.properties
+app/android/.gradle/
+app/android/app/build/
+*.iml
+.idea/
+
+# OS
+.DS_Store
+
+# Local only: screenshots, built APKs, signing material (never commit keys)
+screenshots/
+releases/
+.signing/
+*.keystore
+*.jks

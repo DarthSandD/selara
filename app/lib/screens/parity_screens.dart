@@ -567,8 +567,8 @@ class CreditsScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
                 state.lang == 'id'
-                    ? 'Foto masakan dari Wikimedia Commons, dipakai sesuai lisensinya (CC0 / CC BY / CC BY-SA), dipotong 4:3. Foto rendang dibuat khusus untuk Selara.'
-                    : 'Dish photos are from Wikimedia Commons, used under their licenses (CC0 / CC BY / CC BY-SA), cropped 4:3. The rendang photo was generated for Selara.',
+                    ? '62 dari 64 foto masakan dibuat khusus untuk Selara (13 Des 2026) dengan gaya editorial alami. Dua foto lain dari Wikimedia Commons sesuai lisensinya, menunggu diganti.'
+                    : '62 of 64 dish photos were generated for Selara (13 Dec 2026) in a natural editorial style. Two remaining photos are from Wikimedia Commons under their licenses, queued for replacement.',
                 style: TextStyle(
                     color: Theme.of(context)
                         .colorScheme

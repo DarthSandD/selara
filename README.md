@@ -88,7 +88,7 @@ grocery custom items / qty edit / remove / already-have with recalculated
 totals, cooked ratings and notes, in-app reminder settings with banner
 (OS notifications not claimed), verified official store hand-off links
 (GrabMart, Klik Indomaret, Alfagift; pasar/warung stated as none), and an
-in-app CC photo credits screen. Imported/custom dishes join plan, swap,
+in-app photo credits screen. Imported/custom dishes join plan, swap,
 groceries, and search. Still deliberately different: no hard paywall,
 honest price estimates corrected by real total, Indonesia-first content.
 Deferred, not faked: account/cloud sync, premium billing, real AI fridge
@@ -97,8 +97,7 @@ detection, live prices/in-app ordering, camera QRIS scan.
 ## First-run intro (13 Dec 2026)
 
 Before the setup quiz, first run opens with a splash (steam-S reveal,
-wordmark, tagline "Selera jalan, budget selaras.", arched collage of real
-dish photos under the seven-grain arc, ID/EN toggle, primary CTA
+wordmark, tagline "Selera jalan, budget selaras.", arched collage of dish photos under the seven-grain arc, ID/EN toggle, primary CTA
 "Buat menu semingguku", secondary "Lihat cara kerja") and three
 swipeable how-it-works steps with product overlay cards: set the weekly
 budget (live cost-per-serving), menu + priced grocery list build
@@ -137,3 +136,12 @@ cross-machine font rendering (app/test/flutter_test_config.dart), and
 Gradle heap raised to 4g after JetifyTransform ran out of Java heap.
 Earlier private-repo runs were blocked by Actions billing/minutes
 (2,000/2,000, reset 1 Jan 2027); making the repo public resolved it.
+
+## Food imagery (0.4.0, 13 Dec 2026)
+
+62 of 64 dish images generated for Selara in one consistent natural, rich
+editorial style matching the approved rendang hero (ceramic bowl/plate,
+banana leaf, window light), 720x540 JPEG, asset pack about 3.9 MB.
+Bubur kacang hijau and buah potong still use Wikimedia Commons photos
+because generation was rate-limited during the pass; queued for
+regeneration. See IMAGE_CREDITS.md.

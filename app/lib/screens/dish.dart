@@ -1,14 +1,22 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../data/recipes.dart';
 import '../engine.dart';
 import '../format.dart';
 import '../models.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'parity_screens.dart' show cookwareLabel;
 
-/// Dish detail: serving scaling, priced ingredients, estimated macros,
-/// step-by-step cook mode. Steps are method-templated starter guidance.
+/// Dish detail, NeatEat-grade depth with Selara content: hero, time /
+/// difficulty / servings / kcal summary, equipment, scaled priced
+/// ingredients with check-off, bumbu, nutrition, numbered dish-specific
+/// steps, tips, substitutions, storage, ratings. Cook mode is one step
+/// at a time with per-step ingredient quantities and honest local timers.
 class DishScreen extends StatefulWidget {
   final AppState state;
   final Dish dish;
@@ -22,91 +30,15 @@ class DishScreen extends StatefulWidget {
 
 class _DishScreenState extends State<DishScreen> {
   late int servings = widget.state.setup.portions;
+  final Set<String> _ready = {};
 
-  List<String> steps() {
-    if (widget.dish.customSteps.isNotEmpty) return widget.dish.customSteps;
-    final id = widget.state.lang == 'id';
-    final name = widget.dish.name;
-    return switch (widget.dish.method) {
-      'goreng' => id
-          ? [
-              'Siapkan semua bahan $name. Cuci, potong, dan tiriskan sampai kering supaya tidak meletup.',
-              'Bumbui bahan utama, diamkan 10 menit biar meresap.',
-              'Panaskan minyak dengan api sedang. Goreng sampai matang dan berwarna keemasan, jangan terlalu sering dibalik.',
-              'Angkat dan tiriskan. Sajikan hangat dengan nasi dan sambal bila suka.',
-            ]
-          : [
-              'Prep everything for $name. Wash, cut, and drain well.',
-              'Season the main ingredient and rest 10 minutes.',
-              'Heat oil over medium heat. Fry until cooked and golden.',
-              'Drain and serve warm with rice.',
-            ],
-      'santan' => id
-          ? [
-              'Haluskan bumbu $name, tumis sampai harum dan minyaknya keluar.',
-              'Masukkan bahan utama, aduk sampai berubah warna.',
-              'Tuang santan, masak api kecil sambil diaduk perlahan supaya tidak pecah.',
-              'Masak sampai empuk dan kuah mengental. Koreksi garam, sajikan.',
-            ]
-          : [
-              'Blend and saute the spice paste until fragrant.',
-              'Add the main ingredient and stir until it changes color.',
-              'Pour in coconut milk; simmer gently, stirring so it does not split.',
-              'Cook until tender and thick. Season and serve.',
-            ],
-      'sup' || 'rebus' => id
-          ? [
-              'Didihkan air, masukkan bumbu aromatik untuk $name.',
-              'Masukkan bahan yang paling lama matang lebih dulu.',
-              'Masak sampai empuk, masukkan sayuran terakhir supaya tetap segar.',
-              'Koreksi garam dan asam. Sajikan panas.',
-            ]
-          : [
-              'Boil water with the aromatics for $name.',
-              'Add the slowest-cooking ingredients first.',
-              'Simmer until tender; add vegetables last.',
-              'Season to taste and serve hot.',
-            ],
-      'kukus' => id
-          ? [
-              'Campur bahan $name dengan bumbu sampai rata.',
-              'Bungkus atau masukkan ke wadah tahan panas.',
-              'Kukus 25-35 menit sampai matang dan harum.',
-              'Sajikan hangat dengan nasi.',
-            ]
-          : [
-              'Mix everything for $name with the seasoning.',
-              'Wrap or place in a heatproof dish.',
-              'Steam 25-35 minutes until cooked and fragrant.',
-              'Serve warm with rice.',
-            ],
-      'bakar' => id
-          ? [
-              'Bumbui bahan $name, diamkan minimal 20 menit.',
-              'Bakar di atas api sedang, olesi bumbu/kecap berkala.',
-              'Balik sekali sampai matang merata dan ada aroma bakaran.',
-              'Sajikan dengan sambal dan lalapan.',
-            ]
-          : [
-              'Marinate $name for at least 20 minutes.',
-              'Grill over medium heat, basting as it cooks.',
-              'Turn once, until cooked through with charred edges.',
-              'Serve with sambal and fresh vegetables.',
-            ],
-      _ => id
-          ? [
-              'Siapkan bahan $name, iris bumbu aromatik.',
-              'Tumis bumbu sampai harum, masukkan bahan utama.',
-              'Masak dengan api sedang-besar sampai matang, aduk cepat.',
-              'Koreksi rasa, sajikan hangat dengan nasi.',
-            ]
-          : [
-              'Prep $name and slice the aromatics.',
-              'Saute aromatics until fragrant, add the main ingredient.',
-              'Stir-fry over medium-high heat until cooked.',
-              'Season and serve warm with rice.',
-            ],
-    };
+  List<CookStep> _steps(RecipeInfo? r) {
+    if (r != null) return r.steps;
+    return [
+      for (var i = 0; i < widget.dish.customSteps.length; i++)
+        CookStep(Bi('Langkah ${i + 1}', 'Step ${i + 1}'),
+            Bi(widget.dish.customSteps[i], widget.dish.customSteps[i])),
+    ];
   }
 
   void _addToCollection(BuildContext context) {
@@ -146,14 +78,71 @@ class _DishScreenState extends State<DishScreen> {
     );
   }
 
+  Widget _stat(
+      BuildContext context, IconData icon, String value, String label) {
+    final muted =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon, size: 20, color: SelaraColors.pandan),
+          const SizedBox(height: 5),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+              textAlign: TextAlign.center),
+          Text(label,
+              style: TextStyle(fontSize: 11.5, color: muted),
+              textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+
+  Widget _bulletCard(BuildContext context, List<Bi> items, String lang,
+      {IconData icon = Icons.lightbulb_outline}) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, size: 18, color: SelaraColors.kunyit),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: Text(item.t(lang),
+                          style: const TextStyle(fontSize: 14.5, height: 1.4))),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = widget.state;
     final str = st.str;
     final d = widget.dish;
+    final r = recipeFor(d);
+    final steps = _steps(r);
     final lines = scaledIngredients(d, st.setup, servings);
     final total =
         lines.where((l) => !l.inPantry).fold(0.0, (a, l) => a + l.estPrice);
+    final muted =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
+    final totalMin = r?.totalMin ?? d.minutes;
+
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -200,15 +189,64 @@ class _DishScreenState extends State<DishScreen> {
             Text(d.name, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text(
-              '${d.minutes} ${str.t('minutes')} · ${moneyShort(total, st.currency)} ${st.lang == 'id' ? 'perkiraan' : 'estimated'}',
-              style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.6)),
+              '${moneyShort(total, st.currency)} ${str.t('est_cost')} · $servings ${str.t('servings')}',
+              style: TextStyle(fontWeight: FontWeight.w700, color: muted),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant),
+              ),
+              child: Row(
+                children: [
+                  _stat(context, Icons.schedule,
+                      '$totalMin ${str.t('minutes')}', str.t('total_time')),
+                  _stat(
+                      context,
+                      Icons.signal_cellular_alt,
+                      r == null ? '-' : str.t('diff_${r.difficulty}'),
+                      str.t('difficulty')),
+                  _stat(context, Icons.restaurant, '$servings',
+                      str.t('servings')),
+                  _stat(context, Icons.local_fire_department, '${d.kcal}',
+                      'kcal/${str.t('servings')}'),
+                ],
+              ),
+            ),
+            if (r != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${str.t('prep')} ${r.prepMin} ${str.t('minutes')} · ${str.t('cook_time')} ${r.cookMin} ${str.t('minutes')}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600, color: muted),
+              ),
+            ],
+            SectionLabel(str.t('equipment').toUpperCase()),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final e in d.equipment)
+                  Chip(
+                    avatar: const Icon(Icons.kitchen_outlined, size: 16),
+                    label: Text(cookwareLabel(e, st.lang)),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                if (r != null)
+                  for (final t in r.tools)
+                    Chip(
+                      avatar: const Icon(Icons.soup_kitchen_outlined, size: 16),
+                      label: Text(t.t(st.lang)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+              ],
+            ),
+            SectionLabel(str.t('ingredients').toUpperCase()),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -221,7 +259,75 @@ class _DishScreenState extends State<DishScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 6),
+            Text(str.t('tap_check'),
+                style: TextStyle(fontSize: 12.5, color: muted)),
+            for (final l in lines)
+              InkWell(
+                onTap: () => setState(() {
+                  _ready.contains(l.ing.id)
+                      ? _ready.remove(l.ing.id)
+                      : _ready.add(l.ing.id);
+                }),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Row(
+                    children: [
+                      Icon(
+                        _ready.contains(l.ing.id)
+                            ? Icons.check_circle
+                            : Icons.circle_outlined,
+                        size: 21,
+                        color: _ready.contains(l.ing.id)
+                            ? SelaraColors.daunMuda
+                            : muted,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${l.ing.name(st.lang)} · ${humanQty(l.ing.id, l.qty, l.ing.unit, st.lang)}',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            decoration: _ready.contains(l.ing.id)
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: l.inPantry ? muted : null,
+                          ),
+                        ),
+                      ),
+                      if (l.inPantry)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: SelaraColors.kabut,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(str.t('in_pantry'),
+                              style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: SelaraColors.pandan)),
+                        )
+                      else
+                        Text(moneyShort(l.estPrice, st.currency),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+              ),
+            if (r != null && r.bumbu.isNotEmpty) ...[
+              SectionLabel(str.t('bumbu').toUpperCase()),
+              _bulletCard(context, r.bumbu, st.lang,
+                  icon: Icons.blender_outlined),
+              const SizedBox(height: 8),
+              Text(str.t('per_serving_note'),
+                  style: TextStyle(fontSize: 12.5, color: muted)),
+            ],
+            SectionLabel(str.t('nutrition').toUpperCase()),
             Row(
               children: [
                 for (final m in [
@@ -229,10 +335,11 @@ class _DishScreenState extends State<DishScreen> {
                   ('${d.proteinG}g', 'protein'),
                   ('${d.carbsG}g', st.lang == 'id' ? 'karbo' : 'carbs'),
                   ('${d.fatG}g', st.lang == 'id' ? 'lemak' : 'fat'),
+                  if (r != null) ('${r.fiberG}g', str.t('fiber')),
                 ])
                   Expanded(
                     child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
@@ -245,14 +352,9 @@ class _DishScreenState extends State<DishScreen> {
                         children: [
                           Text(m.$1,
                               style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                                  fontSize: 15.5, fontWeight: FontWeight.w800)),
                           Text(m.$2,
-                              style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.55))),
+                              style: TextStyle(fontSize: 11.5, color: muted)),
                         ],
                       ),
                     ),
@@ -262,53 +364,73 @@ class _DishScreenState extends State<DishScreen> {
             const SizedBox(height: 8),
             Text(str.t('macros_note'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.5))),
-            SectionLabel(str.t('ingredients').toUpperCase()),
-            for (final l in lines)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${l.ing.name(st.lang)} · ${qtyLabel(l.qty, l.ing.unit)}',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: l.inPantry
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.45)
-                              : null,
+                style: TextStyle(fontSize: 12, color: muted)),
+            if (steps.isNotEmpty) ...[
+              SectionLabel(str.t('how_to_cook').toUpperCase()),
+              for (var i = 0; i < steps.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: SelaraColors.pandan,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text('${i + 1}',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(steps[i].title.t(st.lang),
+                                      style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w800)),
+                                ),
+                                if (steps[i].timerMin != null)
+                                  Chip(
+                                    avatar: const Icon(Icons.timer_outlined,
+                                        size: 15),
+                                    label: Text(
+                                        '${steps[i].timerMin} ${str.t('minutes')}'),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(steps[i].body.t(st.lang),
+                                style: const TextStyle(
+                                    fontSize: 14.5, height: 1.45)),
+                          ],
                         ),
                       ),
-                    ),
-                    if (l.inPantry)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: SelaraColors.kabut,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(str.t('in_pantry'),
-                            style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: SelaraColors.pandan)),
-                      )
-                    else
-                      Text(moneyShort(l.estPrice, st.currency),
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+            ],
+            if (r != null) ...[
+              SectionLabel(str.t('tips').toUpperCase()),
+              _bulletCard(context, r.tips, st.lang),
+              SectionLabel(str.t('subs').toUpperCase()),
+              _bulletCard(context, r.subs, st.lang,
+                  icon: Icons.swap_horiz_outlined),
+              SectionLabel(str.t('storage').toUpperCase()),
+              _bulletCard(context, [r.storage], st.lang,
+                  icon: Icons.kitchen_outlined),
+            ],
             SectionLabel(str.t('rating_note').toUpperCase()),
             Row(
               children: [
@@ -345,36 +467,84 @@ class _DishScreenState extends State<DishScreen> {
       ),
       bottomNavigationBar: PrimaryAction(
         label: str.t('start_cooking'),
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => CookScreen(state: st, dish: d, steps: steps()),
-        )),
+        onPressed: steps.isEmpty
+            ? null
+            : () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) =>
+                      CookScreen(state: st, dish: d, servings: servings),
+                )),
       ),
     );
   }
 }
 
-/// One step at a time, large type, kitchen-proof.
+/// One step at a time, large type, kitchen-proof. Shows scaled quantities
+/// used in the current step and a real local countdown for timed steps.
 class CookScreen extends StatefulWidget {
   final AppState state;
   final Dish dish;
-  final List<String> steps;
+  final int servings;
+  final int initialStep;
   const CookScreen(
       {super.key,
       required this.state,
       required this.dish,
-      required this.steps});
+      required this.servings,
+      this.initialStep = 0});
 
   @override
   State<CookScreen> createState() => _CookScreenState();
 }
 
 class _CookScreenState extends State<CookScreen> {
-  int i = 0;
+  late int i = widget.initialStep;
+  final Map<int, StepTimer> _timers = {};
+  Timer? _ticker;
+
+  List<CookStep> get steps {
+    final r = recipeFor(widget.dish);
+    if (r != null) return r.steps;
+    return [
+      for (var k = 0; k < widget.dish.customSteps.length; k++)
+        CookStep(Bi('Langkah ${k + 1}', 'Step ${k + 1}'),
+            Bi(widget.dish.customSteps[k], widget.dish.customSteps[k])),
+    ];
+  }
+
+  StepTimer? _timerFor(int idx) {
+    final t = steps[idx].timerMin;
+    if (t == null) return null;
+    return _timers.putIfAbsent(idx, () => StepTimer(t));
+  }
+
+  void _ensureTicker() {
+    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
+      var rang = false;
+      for (final t in _timers.values) {
+        if (t.tick()) rang = true;
+      }
+      if (rang) HapticFeedback.heavyImpact();
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final str = widget.state.str;
-    final last = i == widget.steps.length - 1;
+    final st = widget.state;
+    final str = st.str;
+    final step = steps[i];
+    final last = i == steps.length - 1;
+    final timer = _timerFor(i);
+    final lines = scaledIngredients(widget.dish, st.setup, widget.servings)
+        .where((l) => step.uses.contains(l.ing.id))
+        .toList();
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -394,7 +564,7 @@ class _CookScreenState extends State<CookScreen> {
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800)),
                   ),
-                  Text('${i + 1}/${widget.steps.length}',
+                  Text('${i + 1}/${steps.length}',
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                 ],
               ),
@@ -402,32 +572,143 @@ class _CookScreenState extends State<CookScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(999),
                 child: LinearProgressIndicator(
-                  value: (i + 1) / widget.steps.length,
+                  value: (i + 1) / steps.length,
                   minHeight: 6,
                   backgroundColor: SelaraColors.kabut,
                   color: SelaraColors.daunMuda,
                 ),
               ),
-              const Spacer(),
-              Text('${str.t('step')} ${i + 1}',
-                  style: const TextStyle(
-                      color: SelaraColors.pandan,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6)),
-              const SizedBox(height: 12),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
-                child: Text(
-                  widget.steps[i],
-                  key: ValueKey(i),
-                  style: const TextStyle(
-                      fontSize: 27,
-                      height: 1.3,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${str.t('step')} ${i + 1}',
+                          style: const TextStyle(
+                              color: SelaraColors.pandan,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6)),
+                      const SizedBox(height: 8),
+                      Text(step.title.t(st.lang),
+                          style: const TextStyle(
+                              fontSize: 28,
+                              height: 1.15,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4)),
+                      const SizedBox(height: 14),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 240),
+                        child: Text(
+                          step.body.t(st.lang),
+                          key: ValueKey(i),
+                          style: const TextStyle(
+                              fontSize: 19,
+                              height: 1.42,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (lines.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(str.t('uses_now').toUpperCase(),
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.55))),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final l in lines)
+                              Chip(
+                                label: Text(
+                                    '${l.ing.name(st.lang)} · ${humanQty(l.ing.id, l.qty, l.ing.unit, st.lang)}'),
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (timer != null) ...[
+                        const SizedBox(height: 28),
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: timer.done
+                                ? SelaraColors.kunyit.withValues(alpha: 0.18)
+                                : Theme.of(context).colorScheme.surface,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .outlineVariant),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                timer.done ? str.t('timer_done') : timer.label,
+                                style: const TextStyle(
+                                    fontSize: 40,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.5),
+                              ),
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(999),
+                                child: LinearProgressIndicator(
+                                  value: timer.progress,
+                                  minHeight: 6,
+                                  backgroundColor: SelaraColors.kabut,
+                                  color: SelaraColors.kunyit,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                        minimumSize: const Size(0, 48)),
+                                    onPressed: () => setState(() {
+                                      if (timer.running) {
+                                        timer.pause();
+                                      } else {
+                                        if (timer.done) timer.reset();
+                                        timer.start();
+                                        _ensureTicker();
+                                      }
+                                    }),
+                                    icon: Icon(timer.running
+                                        ? Icons.pause
+                                        : Icons.play_arrow),
+                                    label: Text(timer.running
+                                        ? str.t('timer_pause')
+                                        : (timer.remainingSeconds <
+                                                timer.totalSeconds
+                                            ? str.t('timer_resume')
+                                            : str.t('timer_start'))),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(0, 48)),
+                                    onPressed: () =>
+                                        setState(() => timer.reset()),
+                                    child: Text(str.t('timer_reset')),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-              const Spacer(),
               Row(
                 children: [
                   if (i > 0)
@@ -438,7 +719,7 @@ class _CookScreenState extends State<CookScreen> {
                             minimumSize: const Size.fromHeight(56),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16))),
-                        child: Text(str.t('back')),
+                        child: Text(str.t('prev')),
                       ),
                     ),
                   if (i > 0) const SizedBox(width: 12),

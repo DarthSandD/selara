@@ -1,7 +1,7 @@
 name: selara
 description: "Selara: Menu & Belanja Seminggu. Selera jalan, budget selaras. Weekly meal plan and priced grocery list that fits your budget, Indonesia first."
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

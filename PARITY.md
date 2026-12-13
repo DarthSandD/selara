@@ -31,7 +31,7 @@ payment/legal work, not faked).
 | Recipe detail: ingredients | Have | Priced, scaled by servings, pantry marked |
 | Recipe detail: macros | Have | Estimated kcal/protein/carbs/fat, labelled |
 | Serving adjustment | Have | 1/2/4/6 porsi scaling |
-| Step-by-step cook mode | Have | Cook mode screens; custom/imported dishes use their own steps |
+| Step-by-step cook mode | Built 0.3.0 | One step at a time, progress, prev/next, per-step scaled quantities, local countdown timers; all 64 dishes have dish-specific steps (371 total), bumbu, tips, substitutions, storage; custom/imported dishes use their own steps |
 | Grocery list grouped by aisle, per-item prices | Have | Aisle groups, estimated unit prices |
 | Grocery add/edit/remove/already-have | Built 1.5 | Custom items, qty edit, remove, sudah-ada; totals recalc |
 | Fridge scan (AI photo detection) | Different | Guided pantry check: attach fridge photo + checklist to mark staples. No on-device detection model is bundled, UI says so plainly. No fake AI. |

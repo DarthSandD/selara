@@ -166,6 +166,40 @@ class Str {
       'id': 'Nutrisi perkiraan per porsi, bukan saran medis.',
       'en': 'Estimated nutrition per serving, not medical advice.'
     },
+    'prep': {'id': 'Siapkan', 'en': 'Prep'},
+    'cook_time': {'id': 'Masak', 'en': 'Cook'},
+    'total_time': {'id': 'Total', 'en': 'Total'},
+    'difficulty': {'id': 'Tingkat', 'en': 'Level'},
+    'diff_1': {'id': 'Mudah', 'en': 'Easy'},
+    'diff_2': {'id': 'Sedang', 'en': 'Medium'},
+    'diff_3': {'id': 'Perlu sabar', 'en': 'Needs patience'},
+    'equipment': {'id': 'Alat', 'en': 'Equipment'},
+    'bumbu': {'id': 'Bumbu', 'en': 'Spice paste & marinade'},
+    'per_serving_note': {
+      'id': 'Takaran bumbu per porsi, kalikan sesuai porsi pilihanmu.',
+      'en': 'Seasoning amounts are per serving; multiply by your servings.'
+    },
+    'how_to_cook': {'id': 'Cara masak', 'en': 'How to cook'},
+    'tips': {'id': 'Tips dapur', 'en': 'Kitchen tips'},
+    'subs': {'id': 'Kalau tidak ada', 'en': 'Substitutions'},
+    'storage': {'id': 'Simpan & panaskan', 'en': 'Storage & reheat'},
+    'nutrition': {'id': 'Nutrisi per porsi', 'en': 'Nutrition per serving'},
+    'fiber': {'id': 'serat', 'en': 'fiber'},
+    'est_cost': {'id': 'perkiraan biaya', 'en': 'estimated cost'},
+    'timer_start': {'id': 'Mulai timer', 'en': 'Start timer'},
+    'timer_pause': {'id': 'Jeda', 'en': 'Pause'},
+    'timer_resume': {'id': 'Lanjut', 'en': 'Resume'},
+    'timer_reset': {'id': 'Ulang', 'en': 'Reset'},
+    'timer_done': {
+      'id': 'Waktunya! Cek masakanmu.',
+      'en': 'Time! Check your dish.'
+    },
+    'uses_now': {'id': 'Dipakai sekarang', 'en': 'Used in this step'},
+    'prev': {'id': 'Balik', 'en': 'Back'},
+    'tap_check': {
+      'id': 'Ketuk bahan untuk menandai sudah siap.',
+      'en': 'Tap an ingredient to mark it ready.'
+    },
     'groceries_title': {'id': 'Daftar belanja', 'en': 'Grocery list'},
     'groceries_sub': {
       'id': 'Satu daftar, sekali belanja. Harga adalah perkiraan.',

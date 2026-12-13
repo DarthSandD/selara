@@ -347,3 +347,89 @@ class CheckoutRecord {
         merchant: j['merchant'] as String?,
       );
 }
+
+/// Bilingual text pair (Bahasa primary, English wired).
+class Bi {
+  final String id;
+  final String en;
+  const Bi(this.id, this.en);
+  String t(String lang) => lang == 'en' ? en : id;
+}
+
+Bi b(String id, String en) => Bi(id, en);
+
+/// One numbered cooking step. [timerMin] set when the step carries a
+/// duration worth timing; [uses] lists catalog ingredient ids whose scaled
+/// quantities cook mode shows alongside the step.
+class CookStep {
+  final Bi title;
+  final Bi body;
+  final int? timerMin;
+  final List<String> uses;
+  const CookStep(this.title, this.body, {this.timerMin, this.uses = const []});
+}
+
+CookStep cs(String titleId, String bodyId, String titleEn, String bodyEn,
+        {int? t, List<String> uses = const []}) =>
+    CookStep(Bi(titleId, titleEn), Bi(bodyId, bodyEn), timerMin: t, uses: uses);
+
+/// Full recipe detail for a catalog dish: real times, difficulty, bumbu,
+/// dish-specific steps, tips, substitutions, storage. Quantities in steps
+/// are per serving and match the catalog ingredient amounts; the UI scales
+/// ingredient quantities with the serving selector.
+class RecipeInfo {
+  final int prepMin;
+  final int cookMin;
+  final int difficulty; // 1 mudah, 2 sedang, 3 perlu sabar
+  final int fiberG; // per serving estimate
+  final List<CookStep> steps;
+  final List<Bi> tips;
+  final List<Bi> subs;
+  final Bi storage;
+  final List<Bi> bumbu; // bumbu halus / marinade components, per serving
+  final List<Bi> tools; // extra equipment beyond method defaults
+  const RecipeInfo(this.prepMin, this.cookMin, this.difficulty, this.fiberG,
+      this.steps, this.tips, this.subs, this.storage,
+      {this.bumbu = const [], this.tools = const []});
+  int get totalMin => prepMin + cookMin;
+}
+
+/// Honest local countdown for a cooking step. Pure logic, unit-tested;
+/// the UI drives it with a 1-second ticker.
+class StepTimer {
+  final int totalSeconds;
+  int remainingSeconds;
+  bool running = false;
+  StepTimer(int minutes)
+      : totalSeconds = minutes * 60,
+        remainingSeconds = minutes * 60;
+  bool get done => remainingSeconds <= 0;
+  double get progress =>
+      totalSeconds == 0 ? 1 : 1 - remainingSeconds / totalSeconds;
+  void start() {
+    if (!done) running = true;
+  }
+
+  void pause() => running = false;
+  void reset() {
+    remainingSeconds = totalSeconds;
+    running = false;
+  }
+
+  /// Advance one second. Returns true when this tick reached zero.
+  bool tick() {
+    if (!running || done) return false;
+    remainingSeconds--;
+    if (done) {
+      running = false;
+      return true;
+    }
+    return false;
+  }
+
+  String get label {
+    final m = remainingSeconds ~/ 60;
+    final s = remainingSeconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+}

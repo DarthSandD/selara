@@ -63,3 +63,35 @@ String qtyLabel(double qty, String unit) {
       : qty.toStringAsFixed(1).replaceAll('.', ',');
   return '$q $unit';
 }
+
+/// Kitchen-friendly quantity: grams/ml plus spoon or piece equivalents
+/// Indonesian home cooks actually use. [id] is the catalog ingredient id.
+String humanQty(String id, double qty, String unit, String lang) {
+  final base = qtyLabel(qty, unit);
+  String spoon(double v, String u) {
+    final r = (v * 2).round() / 2;
+    final s = r == r.roundToDouble()
+        ? r.round().toString()
+        : r.toStringAsFixed(1).replaceAll('.', ',');
+    return '±$s $u';
+  }
+
+  if (unit == 'ml' && qty >= 7 && qty <= 60) {
+    return '$base (${spoon(qty / 15, 'sdm')})';
+  }
+  if ((id == 'garam' || id == 'gula' || id == 'terasi') && unit == 'g') {
+    return '$base (${spoon(qty / 5, 'sdt')})';
+  }
+  if ((id == 'bawangMerah' || id == 'bawangPutih') && unit == 'g') {
+    final pcs = (qty / 7).round().clamp(1, 99);
+    return '$base (±$pcs ${lang == 'en' ? 'cloves' : 'siung'})';
+  }
+  if (id == 'cabai' && unit == 'g') {
+    final pcs = (qty / 8).round().clamp(1, 99);
+    return '$base (±$pcs ${lang == 'en' ? 'chilies' : 'buah'})';
+  }
+  if (id == 'beras' && unit == 'g') {
+    return '$base (${spoon(qty / 100, lang == 'en' ? 'cup' : 'gelas kecil')})';
+  }
+  return base;
+}

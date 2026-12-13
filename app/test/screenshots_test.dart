@@ -186,4 +186,29 @@ void main() {
         IntroScreen(state: st, onDone: () {}),
         brightness: Brightness.dark);
   });
+
+  testWidgets('dish detail v6', (tester) async {
+    final st = seeded();
+    await shoot(tester, 'selara-dish-v6',
+        DishScreen(state: st, dish: dishById['rendang']!));
+  });
+
+  testWidgets('cook mode v6', (tester) async {
+    final st = seeded();
+    await shoot(
+        tester,
+        'selara-cookmode-v6',
+        CookScreen(
+            state: st,
+            dish: dishById['rendang']!,
+            servings: 4,
+            initialStep: 2));
+  });
+
+  testWidgets('dish detail dark v6', (tester) async {
+    final st = seeded();
+    await shoot(tester, 'selara-dish-dark-v6',
+        DishScreen(state: st, dish: dishById['soto-ayam']!),
+        brightness: Brightness.dark);
+  });
 }

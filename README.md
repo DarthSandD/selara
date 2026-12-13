@@ -42,8 +42,15 @@ flutter test --update-goldens test/screenshots_test.dart
   honestly when not.
 - Payoff screen: estimate, budget, leftover, item count, estimate note.
 - Week grid with one-tap swap (recalculates total), reshuffle, cooked marks.
-- Dish detail: serving scaling, priced ingredients, estimated macros,
-  step-by-step cook mode.
+- Dish detail (0.3.0): hero, total/prep/cook time, difficulty, servings,
+  kcal summary, equipment chips, scaled priced ingredients with check-off
+  and kitchen quantities (sdm/sdt/siung equivalents), bumbu components,
+  nutrition incl. fiber, numbered dish-specific steps, tips, substitutions,
+  storage/reheat. All 64 dishes carry real recipes (371 steps, avg 5.8 per
+  dish, Bahasa + English), quantities per serving matching the catalog.
+- Cook mode: one step at a time, progress, prev/next, scaled quantities
+  used in the current step, built-in countdown timers with haptic ring
+  for timed steps.
 - Grocery list: combined, grouped by aisle, per-item estimated price,
   pantry excluded, check-off with progress.
 - Checkout: manual total entry or paste a QRIS payload (amount + merchant
@@ -62,7 +69,8 @@ arc motif, Plus Jakarta Sans, Pandan/Kunyit/Beras tokens. See DESIGN.md.
 
 - Prices and macros are estimates, labelled as such, corrected by the real
   checkout total. No maintained live price table yet.
-- Cook steps are method-templated starter guidance, not tested recipes.
+- Recipes are written home-cook guidance with per-serving quantities;
+  they have not been kitchen-tested dish by dish yet.
 - No camera QRIS scan, no sync, no sharing, no paywall in Phase 1.
 - Name collision checks (trademark, stores, handles) still required before
   public commitment. selara.app is held by an unrelated AI assistant.

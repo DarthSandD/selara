@@ -144,6 +144,20 @@ Gradle heap raised to 4g after JetifyTransform ran out of Java heap.
 Earlier private-repo runs were blocked by Actions billing/minutes
 (2,000/2,000, reset 1 Jan 2027); making the repo public resolved it.
 
+Signing verification 16 Dec 2026: cert fingerprints checked across all
+releases. Builds 0.2.0-0.4.1 each carry a DIFFERENT certificate: the
+restored keystore was not actually picked up by the default debug signing
+config, so CI generated a fresh key per run and install-over between
+those versions would be refused. 0.4.2 fixes this with an explicit
+signing config; its debug and release APKs share the pinned keystore
+certificate (SHA256 edfec89d...), verified against .signing/debug.keystore.
+Consequence: installing 0.4.2 over 0.4.1 or earlier requires uninstalling
+the old app first (local app data is lost). From 0.4.2 onward install-over
+works. Release arm64 APK: releases/Selara-0.4.2-release-arm64.apk,
+23,678,199 bytes (about 23 MB vs 161 MB debug fat APK), package
+com.darrenlabs.selara, versionName 0.4.2, versionCode 2006 (split-ABI
+offset), CI run 49626909817 green.
+
 ## Food imagery (0.4.0-0.4.2, 13-16 Dec 2026)
 
 All 64 of 64 dish images generated for Selara in one consistent natural,

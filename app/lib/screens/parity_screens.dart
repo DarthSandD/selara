@@ -567,8 +567,8 @@ class CreditsScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
                 state.lang == 'id'
-                    ? '62 dari 64 foto masakan dibuat khusus untuk Selara (13 Des 2026) dengan gaya editorial alami. Dua foto lain dari Wikimedia Commons sesuai lisensinya, menunggu diganti.'
-                    : '62 of 64 dish photos were generated for Selara (13 Dec 2026) in a natural editorial style. Two remaining photos are from Wikimedia Commons under their licenses, queued for replacement.',
+                    ? '64 dari 64 foto masakan dibuat khusus untuk Selara (13 dan 16 Des 2026) dengan gaya editorial alami.'
+                    : 'All 64 dish photos were generated for Selara (13 and 16 Dec 2026) in a natural editorial style.',
                 style: TextStyle(
                     color: Theme.of(context)
                         .colorScheme

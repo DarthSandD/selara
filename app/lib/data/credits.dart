@@ -1,6 +1,5 @@
-/// Food image credits. 62 of 64 dish images generated for Selara
-/// (13 Dec 2026); bubur kacang hijau and buah potong still Wikimedia
-/// Commons photos under their licenses, queued for regeneration.
+/// Food image credits. All 64 dish images generated for Selara
+/// (62 on 13 Dec 2026; bubur kacang hijau and buah potong on 16 Dec 2026).
 library;
 
 class PhotoCredit {
@@ -134,10 +133,10 @@ const List<PhotoCredit> photoCredits = [
       ""),
   PhotoCredit("Pisang goreng", "Selara (AI-generated)", "Generated 13 Dec 2026",
       ""),
-  PhotoCredit("Bubur kacang hijau", "Irhanz", "CC BY-SA 4.0",
-      "https://commons.wikimedia.org/wiki/File:Bubur_kacang_Hijau.jpg"),
+  PhotoCredit("Bubur kacang hijau", "Selara (AI-generated)",
+      "Generated 16 Dec 2026", ""),
   PhotoCredit("Bakwan sayur", "Selara (AI-generated)", "Generated 13 Dec 2026",
       ""),
-  PhotoCredit("Pepaya + pisang potong", "Forest and Kim Starr", "CC BY 3.0 us",
-      "https://commons.wikimedia.org/wiki/File:Starr-170114-6475-Carica_papaya-fruit_bowl_with_white_pineapple_watermelon_Ice_Cream_and_Apple_banana_yacon_Cara_Cara_and_Washington_Navel_Orange-Hawea_Pl_Olinda-Maui_(31622636944"),
+  PhotoCredit("Pepaya + pisang potong", "Selara (AI-generated)",
+      "Generated 16 Dec 2026", ""),
 ];

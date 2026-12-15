@@ -1,12 +1,11 @@
 # Selara food image credits
 
-62 of 64 dish images were generated for Selara on 13 Dec 2026 at Darren's
-request: natural, rich editorial style matching the approved rendang hero
-(simple ceramic bowl/plate, banana leaf, natural window light). They are
-marked Generated below and have no external source. Two dishes still use
-Wikimedia Commons photos under their licenses because image generation was
-rate-limited during the pass; they are marked with source and license and
-are queued for regeneration: bubur kacang hijau and buah potong.
+All 64 of 64 dish images were generated for Selara at Darren's request:
+natural, rich editorial style matching the approved rendang hero (simple
+ceramic bowl/plate, banana leaf, natural window light). 62 were generated
+on 13 Dec 2026; the final two, bubur kacang hijau and buah potong, were
+generated on 16 Dec 2026 after an earlier generation rate limit. All are
+marked Generated below and have no external source.
 All images are 720x540 (4:3) JPEG. No NeatEat or other app imagery was used.
 
 | Dish | File in app | Source | Author | License | Note |
@@ -72,6 +71,6 @@ All images are 720x540 (4:3) JPEG. No NeatEat or other app imagery was used.
 | Sosis asam manis + nasi | assets/food/sosis-asam-manis.jpg | Generated for Selara, 13 Dec 2026 | Selara (AI-generated) | Generated |  |
 | Nasi telur kecap mentega | assets/food/nasi-telur-kecap.jpg | Generated for Selara, 13 Dec 2026 | Selara (AI-generated) | Generated |  |
 | Pisang goreng | assets/food/pisang-goreng.jpg | Generated for Selara, 13 Dec 2026 | Selara (AI-generated) | Generated |  |
-| Bubur kacang hijau | assets/food/bubur-kacang-hijau.jpg | [Bubur kacang Hijau.jpg](https://commons.wikimedia.org/wiki/File:Bubur_kacang_Hijau.jpg) | Irhanz | CC BY-SA 4.0 | Wikimedia photo, queued for generated replacement (rate limit 13 Dec 2026). |
+| Bubur kacang hijau | assets/food/bubur-kacang-hijau.jpg | Generated for Selara, 16 Dec 2026 | Selara (AI-generated) | Generated |  |
 | Bakwan sayur | assets/food/bakwan-sayur.jpg | Generated for Selara, 13 Dec 2026 | Selara (AI-generated) | Generated |  |
-| Pepaya + pisang potong | assets/food/buah-potong.jpg | [Starr-170114-6475-Carica papaya-fruit bowl with white pineapple watermelon Ice Cream and Apple banana yacon Cara Cara and Washington Navel Orange-Hawea Pl Olinda-Maui (31622636944).jpg](https://commons.wikimedia.org/wiki/File:Starr-170114-6475-Carica_papaya-fruit_bowl_with_white_pineapple_watermelon_Ice_Cream_and_Apple_banana_yacon_Cara_Cara_and_Washington_Navel_Orange-Hawea_Pl_Olinda-Maui_(31622636944).jpg) | Forest and Kim Starr | CC BY 3.0 us | Wikimedia photo, queued for generated replacement (rate limit 13 Dec 2026). |
+| Pepaya + pisang potong | assets/food/buah-potong.jpg | Generated for Selara, 16 Dec 2026 | Selara (AI-generated) | Generated |  |

@@ -55,3 +55,13 @@ jobs:
           name: selara-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+      - name: Build release APK (split per ABI)
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload release APK (arm64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: selara-release-arm64-apk
+          path: app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error

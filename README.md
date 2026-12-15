@@ -114,8 +114,9 @@ screenshots/selara-intro-*-v4.png.
 
 Public repo: https://github.com/DarthSandD/selara (made public 13 Dec 2026 at Darren's approval for free Actions minutes)
 CI (.github/workflows/build-apk.yml) runs flutter analyze, flutter test,
-and flutter build apk --debug on push to main and on manual dispatch,
-uploading the APK as the selara-debug-apk artifact.
+flutter build apk --debug, and flutter build apk --release --split-per-abi
+on push to main and on manual dispatch, uploading the selara-debug-apk and
+selara-release-arm64-apk artifacts.
 
 Debug signing is pinned: one debug keystore is stored base64-encoded in
 the repo secret DEBUG_KEYSTORE_B64 and decoded to ~/.android/debug.keystore
@@ -123,8 +124,14 @@ in CI before building, so every CI APK shares one signature and installs
 over the previous one. The keystore itself is never committed; a local
 backup lives in .signing/ (gitignored). If the secret is ever lost,
 restore it from that backup before building, or phones will refuse
-install-over and users must uninstall first. This is a debug key only;
-release signing is a separate step before any store submission.
+install-over and users must uninstall first. Since 0.4.2 (16 Dec 2026) the
+release APK is signed with this same pinned debug key, configured in
+app/android/app/build.gradle.kts from the CI-decoded keystore and env
+passwords, so the smaller release build installs over the debug builds
+already on Darren's phone. Honest limit: this is a sideload continuity
+key, not a store key; a Play Store submission would need a real upload
+key and a signing migration later. Release builds run R8 minify and
+resource shrinking with the keep rules in proguard-rules.pro.
 
 Status 13 Dec 2026: CI green, APK built. Run 49068849181 passed analyze,
 54/54 tests, and assembleDebug, uploading the selara-debug-apk artifact.
@@ -137,11 +144,10 @@ Gradle heap raised to 4g after JetifyTransform ran out of Java heap.
 Earlier private-repo runs were blocked by Actions billing/minutes
 (2,000/2,000, reset 1 Jan 2027); making the repo public resolved it.
 
-## Food imagery (0.4.0, 13 Dec 2026)
+## Food imagery (0.4.0-0.4.2, 13-16 Dec 2026)
 
-62 of 64 dish images generated for Selara in one consistent natural, rich
-editorial style matching the approved rendang hero (ceramic bowl/plate,
-banana leaf, window light), 720x540 JPEG, asset pack about 3.9 MB.
-Bubur kacang hijau and buah potong still use Wikimedia Commons photos
-because generation was rate-limited during the pass; queued for
-regeneration. See IMAGE_CREDITS.md.
+All 64 of 64 dish images generated for Selara in one consistent natural,
+rich editorial style matching the approved rendang hero (ceramic
+bowl/plate, banana leaf, window light), 720x540 JPEG, asset pack about
+3.9 MB. The final two, bubur kacang hijau and buah potong, were generated
+16 Dec 2026 after an earlier rate limit. See IMAGE_CREDITS.md.

@@ -62,4 +62,4 @@ payment/legal work, not faked).
 - Live store prices and in-app ordering: partner/API access required.
 - Camera QRIS scan: paste-payload recording exists; camera scan deferred.
 
-| Food imagery | Built 0.4.0 | 62/64 dish images generated for Selara in consistent editorial style; bubur kacang hijau + buah potong still Wikimedia (generation rate limit), queued |
+| Food imagery | Built 0.4.2 | 64/64 dish images generated for Selara in consistent editorial style (final two 16 Dec 2026) |

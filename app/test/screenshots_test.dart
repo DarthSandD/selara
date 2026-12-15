@@ -211,4 +211,16 @@ void main() {
         DishScreen(state: st, dish: dishById['soto-ayam']!),
         brightness: Brightness.dark);
   });
+
+  testWidgets('bubur kacang hijau v9', (tester) async {
+    final st = seeded();
+    await shoot(tester, 'selara-bubur-v9',
+        DishScreen(state: st, dish: dishById['bubur-kacang-hijau']!));
+  });
+
+  testWidgets('buah potong v9', (tester) async {
+    final st = seeded();
+    await shoot(tester, 'selara-buah-v9',
+        DishScreen(state: st, dish: dishById['buah-potong']!));
+  });
 }

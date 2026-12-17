@@ -9,7 +9,7 @@ checkout. Separate app from Saku; Saku is untouched.
 ## Run
 
 ```bash
-cd ~/workspace/selara-flutter/app
+cd app
 flutter pub get
 flutter analyze
 flutter test
@@ -17,13 +17,8 @@ flutter run            # on a connected phone
 flutter build apk --debug
 ```
 
-APK via CI: `.github/workflows/build-apk.yml` is prepared (analyze, test,
-debug APK artifact, Flutter 3.47.7 / Java 17 pinned to match local). It runs
-on the public GitHub repo DarthSandD/selara; first green APK build 13 Dec 2026 (run 49068849181). Local
-APK builds in the Muse VM fail because the Gradle daemon dies on client
-connect in this environment, verified 13 Dec 2026, so CI is the APK route.
 
-Screenshots (design-loop evidence, phone width 390x844):
+Screenshot tests:
 
 ```bash
 flutter test --update-goldens test/screenshots_test.dart
@@ -75,9 +70,9 @@ arc motif, Plus Jakarta Sans, Pandan/Kunyit/Beras tokens. See DESIGN.md.
 - Name collision checks (trademark, stores, handles) still required before
   public commitment. selara.app is held by an unrelated AI assistant.
 
-## Phase 1.5: NeatEat feature parity (13 Dec 2026)
+## More features
 
-Full audit in PARITY.md. Added: cookware onboarding step wired into dish
+Added: cookware onboarding step wired into dish
 filtering, calorie target step wired into plan scoring with week/payoff
 average, favorites, cookbooks/collections, recipe search filters (meal,
 max time, tag, cookware, favorites), recipe import from URL (JSON-LD +
@@ -94,7 +89,7 @@ honest price estimates corrected by real total, Indonesia-first content.
 Deferred, not faked: account/cloud sync, premium billing, real AI fridge
 detection, live prices/in-app ordering, camera QRIS scan.
 
-## First-run intro (13 Dec 2026)
+## First-run intro
 
 Before the setup quiz, first run opens with a splash (steam-S reveal,
 wordmark, tagline "Selera jalan, budget selaras.", arched collage of dish photos under the seven-grain arc, ID/EN toggle, primary CTA
@@ -110,58 +105,18 @@ Dark mode designed (Malam Dapur), reveal motion respects reduced-motion,
 no paywall and no account wall. Screenshots:
 screenshots/selara-intro-*-v4.png.
 
-## Repo, CI, and APK (13 Dec 2026)
 
-Public repo: https://github.com/DarthSandD/selara (made public 13 Dec 2026 at Darren's approval for free Actions minutes)
-CI (.github/workflows/build-apk.yml) runs flutter analyze, flutter test,
-flutter build apk --debug, and flutter build apk --release --split-per-abi
-on push to main and on manual dispatch, uploading the selara-debug-apk and
-selara-release-arm64-apk artifacts.
+## Install note
 
-Debug signing is pinned: one debug keystore is stored base64-encoded in
-the repo secret DEBUG_KEYSTORE_B64 and decoded to ~/.android/debug.keystore
-in CI before building, so every CI APK shares one signature and installs
-over the previous one. The keystore itself is never committed; a local
-backup lives in .signing/ (gitignored). If the secret is ever lost,
-restore it from that backup before building, or phones will refuse
-install-over and users must uninstall first. Since 0.4.2 (16 Dec 2026) the
-release APK is signed with this same pinned debug key, configured in
-app/android/app/build.gradle.kts from the CI-decoded keystore and env
-passwords, so the smaller release build installs over the debug builds
-already on Darren's phone. Honest limit: this is a sideload continuity
-key, not a store key; a Play Store submission would need a real upload
-key and a signing migration later. Release builds run R8 minify and
-resource shrinking with the keep rules in proguard-rules.pro.
+Selara is currently distributed as an Android APK by Darren Labs. If you are moving from a build older than 0.4.2, uninstall the old app first; local app data will be lost. Builds from 0.4.2 onward install over each other.
 
-Status 13 Dec 2026: CI green, APK built. Run 49068849181 passed analyze,
-54/54 tests, and assembleDebug, uploading the selara-debug-apk artifact.
-Downloaded and verified: releases/Selara-0.2.0-debug.apk, 155 MB debug
-fat APK, package com.darrenlabs.selara, versionName 0.2.0 (0.2.0+2),
-sha256 087379977061a54a2c1dc16795d581d93b6b8935097dccbe433344085f9c2365.
-Two CI fixes landed on the way: golden tests tolerate 1% pixel diff for
-cross-machine font rendering (app/test/flutter_test_config.dart), and
-Gradle heap raised to 4g after JetifyTransform ran out of Java heap.
-Earlier private-repo runs were blocked by Actions billing/minutes
-(2,000/2,000, reset 1 Jan 2027); making the repo public resolved it.
-
-Signing verification 16 Dec 2026: cert fingerprints checked across all
-releases. Builds 0.2.0-0.4.1 each carry a DIFFERENT certificate: the
-restored keystore was not actually picked up by the default debug signing
-config, so CI generated a fresh key per run and install-over between
-those versions would be refused. 0.4.2 fixes this with an explicit
-signing config; its debug and release APKs share the pinned keystore
-certificate (SHA256 edfec89d...), verified against .signing/debug.keystore.
-Consequence: installing 0.4.2 over 0.4.1 or earlier requires uninstalling
-the old app first (local app data is lost). From 0.4.2 onward install-over
-works. Release arm64 APK: releases/Selara-0.4.2-release-arm64.apk,
-23,678,199 bytes (about 23 MB vs 161 MB debug fat APK), package
-com.darrenlabs.selara, versionName 0.4.2, versionCode 2006 (split-ABI
-offset), CI run 49626909817 green.
-
-## Food imagery (0.4.0-0.4.2, 13-16 Dec 2026)
+## Food imagery
 
 All 64 of 64 dish images generated for Selara in one consistent natural,
 rich editorial style matching the approved rendang hero (ceramic
 bowl/plate, banana leaf, window light), 720x540 JPEG, asset pack about
-3.9 MB. The final two, bubur kacang hijau and buah potong, were generated
-16 Dec 2026 after an earlier rate limit. See IMAGE_CREDITS.md.
+3.9 MB. See IMAGE_CREDITS.md.
+
+## Support
+
+Selara is maintained by Darren Labs. Use [GitHub Issues](https://github.com/DarthSandD/selara/issues) for bugs and feature requests. For Darren Labs projects and contact routes, see [darrenlabs.pages.dev](https://darrenlabs.pages.dev/).
